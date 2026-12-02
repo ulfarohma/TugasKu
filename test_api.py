@@ -16,6 +16,22 @@ def make_test_client(seed_on_start=True):
     return tmp_dir, app.test_client(), app
 
 
+def test_index_renders_dashboard_html():
+    tmp_dir, client, _ = make_test_client(seed_on_start=True)
+    try:
+        res = client.get("/")
+        html = res.get_data(as_text=True)
+        assert res.status_code == 200
+        assert "Tugas" in html
+        assert "style.css" in html
+        assert "script.js" in html
+        assert "summaryTotal" in html
+        assert "listSuccess" in html
+        assert "deleteModal" in html
+    finally:
+        tmp_dir.cleanup()
+
+
 def test_tc01_get_all_tasks_and_summary():
     tmp_dir, client, _ = make_test_client(seed_on_start=True)
     try:
@@ -256,6 +272,7 @@ def test_unknown_route_and_simulated_database_error():
 
 def run_all_tests():
     tests = [
+        test_index_renders_dashboard_html,
         test_tc01_get_all_tasks_and_summary,
         test_tc02_tc03_get_task_by_id_valid_and_missing,
         test_tc04_post_valid_creates_task_with_default_status,

@@ -90,7 +90,7 @@ Seluruh animasi mengacu pada parameter presisi referensi dan didefinisikan di `s
 Grid 4 kolom responsif (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`) menampilkan data aktual dari database (`GET /api/tasks`):
 
 1. **Total Tugas** — aksen `blue`, ikon `lucide:file-check` + ghost icon `opacity-10` di kanan atas
-2. **Belum Dikerjakan** — aksen `slate`/`indigo`, ikon `lucide:award` atau `lucide:mail-check`
+2. **Belum Dikerjakan** — aksen `slate`/`indigo`, ikon `lucide:award`
 3. **Sedang Dikerjakan** — aksen `cyan`, ikon `lucide:loader` dengan `animate-pulse`
 4. **Selesai** — aksen `emerald`/`blue`, ikon `lucide:check-circle-2`
 
@@ -109,6 +109,7 @@ Layout 2 kolom di desktop (`lg:grid-cols-12`):
     - `description` (Deskripsi, opsional)
   - Area pesan error inline yang jelas saat validasi frontend/backend gagal (`HTTP 400`)
 - **Kolom Kanan (Daftar Tugas):**
+  - Banner umpan balik sukses singkat mengambang di pojok kanan atas (`#listSuccess`, `fixed top-20 right-6 z-50`, `bg-slate-900 text-white` dengan ikon `text-emerald-400`) yang menampilkan pesan dari API lalu hilang otomatis setelah beberapa detik (bukan pengingat/notifikasi deadline)
   - Menampilkan setiap tugas: `title`, `course`, `description`, `deadline`, dan badge `status`
   - Kontrol per tugas:
     - Dropdown / tombol ubah status (`Belum Dikerjakan`, `Sedang Dikerjakan`, `Selesai`) -> `PATCH /api/tasks/<id>/status`

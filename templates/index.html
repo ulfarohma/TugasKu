@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TugasKu — Pengelolaan Tugas Mahasiswa</title>
+
+    <!-- === 1. Google Fonts (Inter sebagai font utama + font pendukung) === -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- === 2. Tailwind CSS CDN & Iconify 3.1.0 === -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+    <!-- === 3. Stylesheet Kustom TugasKu === -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-white text-slate-600 antialiased selection:bg-cyan-100 selection:text-blue-900 min-h-screen flex flex-col">
+
+    <!-- === 4. Navigation Bar Tetap (z-40) === -->
+    <nav class="fixed top-0 inset-x-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+            <div class="flex items-baseline gap-2.5">
+                <a href="#top" class="text-xl font-bold tracking-tight text-slate-900">
+                    Tugas<span class="text-blue-600">Ku</span>
+                </a>
+                <span class="hidden sm:inline text-xs font-medium text-slate-400">
+                    Pengelolaan Tugas Mahasiswa
+                </span>
+            </div>
+
+            <button
+                type="button"
+                id="navAddBtn"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-900 hover:bg-blue-800 text-white text-sm font-medium shadow-sm transition-all duration-300"
+            >
+                <span>Tambah Tugas</span>
+                <span class="iconify w-4 h-4" data-icon="lucide:arrow-right"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- === 5. Konten Utama Dashboard Satu Halaman === -->
+    <main id="top" class="relative flex-1 pt-24 pb-16 overflow-hidden">
+        <!-- Latar Belakang Ambient Blobs (opacity-40, mix-blend-multiply, blur-3xl) -->
+        <div class="absolute inset-x-0 top-0 h-96 opacity-40 pointer-events-none overflow-hidden">
+            <div class="absolute -top-16 left-1/4 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply blur-3xl animate-blob"></div>
+            <div class="absolute top-0 right-1/4 w-72 h-72 bg-cyan-200 rounded-full mix-blend-multiply blur-3xl animate-blob animation-delay-2000"></div>
+            <div class="absolute top-20 left-1/2 w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply blur-3xl animate-blob animation-delay-4000"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+            <!-- === 5.1 Header Ringkas Dashboard === -->
+            <header class="animate-fade-in-up max-w-2xl">
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+                    Atur tugas kuliah,
+                    <span class="bg-gradient-to-r from-blue-700 to-cyan-500 bg-clip-text text-transparent">
+                        tuntaskan langkah.
+                    </span>
+                </h1>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600">
+                    Catat, perbarui, dan pantau progres tugas akademik Anda dalam satu halaman lokal yang rapi.
+                </p>
+            </header>
+
+            <!-- === 5.2 Summary Cards (4 Kartu Ringkasan Data Aktual SQLite) === -->
+            <section aria-label="Ringkasan Status Tugas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Kartu Total Tugas -->
+                <article class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-blue-200">
+                    <span class="iconify absolute -right-3 -top-3 w-20 h-20 text-blue-600 opacity-10 transition-transform duration-500 group-hover:scale-110" data-icon="lucide:file-check"></span>
+                    <div class="relative flex items-center justify-between">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 text-blue-700 animate-float-slow">
+                            <span class="iconify w-5 h-5" data-icon="lucide:file-check"></span>
+                        </span>
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Semua</span>
+                    </div>
+                    <p id="summaryTotal" class="mt-4 text-3xl font-bold bg-gradient-to-r from-blue-700 to-cyan-500 bg-clip-text text-transparent">0</p>
+                    <p class="mt-1 text-sm font-medium text-slate-600">Total Tugas</p>
+                </article>
+
+                <!-- Kartu Belum Dikerjakan -->
+                <article class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-indigo-200">
+                    <span class="iconify absolute -right-3 -top-3 w-20 h-20 text-indigo-600 opacity-10 transition-transform duration-500 group-hover:scale-110" data-icon="lucide:award"></span>
+                    <div class="relative flex items-center justify-between">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 animate-float-medium">
+                            <span class="iconify w-5 h-5" data-icon="lucide:award"></span>
+                        </span>
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Antrean</span>
+                    </div>
+                    <p id="summaryBelum" class="mt-4 text-3xl font-bold text-slate-900">0</p>
+                    <p class="mt-1 text-sm font-medium text-slate-600">Belum Dikerjakan</p>
+                </article>
+
+                <!-- Kartu Sedang Dikerjakan (ikon loader dengan animate-pulse) -->
+                <article class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-cyan-200">
+                    <span class="iconify absolute -right-3 -top-3 w-20 h-20 text-cyan-500 opacity-10 transition-transform duration-500 group-hover:scale-110" data-icon="lucide:loader"></span>
+                    <div class="relative flex items-center justify-between">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 animate-float-fast">
+                            <span class="iconify w-5 h-5 animate-pulse" data-icon="lucide:loader"></span>
+                        </span>
+                        <span class="text-xs font-medium uppercase tracking-wider text-cyan-600">Aktif</span>
+                    </div>
+                    <p id="summarySedang" class="mt-4 text-3xl font-bold text-slate-900">0</p>
+                    <p class="mt-1 text-sm font-medium text-slate-600">Sedang Dikerjakan</p>
+                </article>
+
+                <!-- Kartu Selesai -->
+                <article class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-blue-200">
+                    <span class="iconify absolute -right-3 -top-3 w-20 h-20 text-blue-600 opacity-10 transition-transform duration-500 group-hover:scale-110" data-icon="lucide:check-circle-2"></span>
+                    <div class="relative flex items-center justify-between">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 text-blue-600">
+                            <span class="iconify w-5 h-5" data-icon="lucide:check-circle-2"></span>
+                        </span>
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Tuntas</span>
+                    </div>
+                    <p id="summarySelesai" class="mt-4 text-3xl font-bold text-slate-900">0</p>
+                    <p class="mt-1 text-sm font-medium text-slate-600">Selesai</p>
+                </article>
+            </section>
+
+            <!-- === 5.3 Workspace Utama: Form Tambah/Edit + Daftar Tugas === -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Kolom Kiri: Form Tambah / Edit Tugas -->
+                <div class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 id="formHeading" class="text-lg font-semibold text-slate-900">
+                                Tambah Tugas Baru
+                            </h2>
+                            <p id="formSubheading" class="text-xs text-slate-500 mt-0.5">
+                                Tugas baru otomatis berstatus Belum Dikerjakan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Pesan Error Validasi Form -->
+                    <div
+                        id="formError"
+                        role="alert"
+                        class="hidden mb-4 rounded-xl border-2 border-red-400 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                    ></div>
+
+                    <form id="taskForm" class="space-y-4" novalidate>
+                        <input type="hidden" id="taskIdInput" value="">
+
+                        <div>
+                            <label for="titleInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Judul Tugas <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="titleInput"
+                                name="title"
+                                placeholder="Contoh: Membuat API Flask"
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-cyan-100 transition"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="courseInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Mata Kuliah <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="courseInput"
+                                name="course"
+                                placeholder="Contoh: Pemrograman Web"
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-cyan-100 transition"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="deadlineInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Deadline <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="date"
+                                id="deadlineInput"
+                                name="deadline"
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-cyan-100 transition"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="descriptionInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Deskripsi <span class="text-xs font-normal text-slate-400">(opsional)</span>
+                            </label>
+                            <textarea
+                                id="descriptionInput"
+                                name="description"
+                                rows="3"
+                                placeholder="Catatan singkat mengenai tugas..."
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-cyan-100 transition"
+                            ></textarea>
+                        </div>
+
+                        <div class="pt-2 flex items-center gap-3">
+                            <button
+                                type="submit"
+                                id="submitBtn"
+                                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-900 hover:bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-300"
+                            >
+                                <span class="iconify w-4 h-4" data-icon="lucide:check"></span>
+                                <span id="submitBtnLabel">Tambah Tugas</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                id="cancelEditBtn"
+                                class="hidden rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-600 transition-all duration-300"
+                            >
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Kolom Kanan: Daftar Tugas & Empty State -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-900">Daftar Tugas</h2>
+                        <span id="taskCountLabel" class="text-xs font-medium text-slate-500">0 tugas</span>
+                    </div>
+
+                    <!-- Pesan Error API Global (jika koneksi / server gagal) -->
+                    <div
+                        id="listError"
+                        role="alert"
+                        class="hidden rounded-xl border-2 border-red-400 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                    ></div>
+
+                    <!-- Empty State saat daftar tugas kosong -->
+                    <div
+                        id="emptyState"
+                        class="hidden rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-10 text-center"
+                    >
+                        <div class="mx-auto w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-blue-600 mb-3">
+                            <span class="iconify w-6 h-6" data-icon="lucide:file-check"></span>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-900">Belum ada tugas tersimpan</h3>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Tambahkan tugas kuliah pertama Anda melalui formulir di sebelah kiri.
+                        </p>
+                    </div>
+
+                    <!-- Kontainer Kartu Daftar Tugas -->
+                    <div id="taskList" class="space-y-3"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- === 6. Banner Umpan Balik Sukses Mengambang (warna netral gelap kontras, z-50) === -->
+    <div
+        id="listSuccess"
+        role="status"
+        aria-live="polite"
+        class="hidden fixed top-20 right-4 sm:right-6 z-50 max-w-sm items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white shadow-2xl animate-fade-in-up"
+    ></div>
+
+    <!-- === 7. Modal Konfirmasi Hapus (z-50, modal-closed -> modal-open) === -->
+    <div
+        id="deleteModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-closed"
+    >
+        <!-- Backdrop Blur -->
+        <div id="deleteModalBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+
+        <!-- Konten Modal dengan animasi skala 0.95 -> 1.0 -->
+        <div
+            id="deleteModalContent"
+            class="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 modal-content-closed"
+        >
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-red-600">Konfirmasi Hapus</p>
+                    <h3 id="modalTitle" class="mt-1 text-lg font-bold text-slate-900"></h3>
+                    <p id="modalCourse" class="text-xs font-medium text-blue-700 mt-0.5"></p>
+                </div>
+                <button
+                    type="button"
+                    id="modalCloseBtn"
+                    aria-label="Tutup modal"
+                    class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                >
+                    <span class="iconify w-5 h-5" data-icon="lucide:x"></span>
+                </button>
+            </div>
+
+            <p id="modalMessage" class="mt-4 text-sm text-slate-600"></p>
+
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button
+                    type="button"
+                    id="modalCancelBtn"
+                    class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 transition-all duration-300"
+                >
+                    Batal
+                </button>
+                <button
+                    type="button"
+                    id="modalConfirmDeleteBtn"
+                    class="rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-all duration-300"
+                >
+                    Hapus Tugas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- === 8. Footer Minimal === -->
+    <footer class="border-t border-slate-100 bg-slate-50/50 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-medium text-slate-700">TugasKu — Pengelolaan Tugas Mahasiswa</p>
+            <p>Aplikasi Web Lokal Flask &amp; SQLite</p>
+        </div>
+    </footer>
+
+    <!-- === 9. Script Interaksi Frontend (fetch API & Modal Logic) === -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

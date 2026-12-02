@@ -75,11 +75,11 @@
 
 ## Fase 6 — Frontend Dashboard Satu Halaman (Commit 6)
 
-- [ ] Buat `templates/index.html` sesuai [design.md](file:///c:/Users/LENOVO/TugasKu/design.md) dan batasan `AGENTS.md` §9 (Header `TugasKu`, 4 kartu ringkasan, form tambah/edit, daftar tugas, empty state, pesan error, modal konfirmasi hapus)
-- [ ] Buat `static/style.css` dengan keyframes (`float-slow`, `float-medium`, `float-fast`, `animate-blob`, `animate-fade-in-up`) dan class transisi modal (`modal-closed`/`modal-open`, `modal-content-closed`/`modal-content-open`)
-- [ ] Buat `static/script.js` menggunakan `fetch()` untuk memuat daftar tugas + ringkasan, tambah/edit tugas, ubah status, dan modal konfirmasi hapus dengan `setTimeout`
-- [ ] Uji seluruh interaksi UI di browser
-- [ ] Review & Commit 6: `feat: build single-page dashboard UI with fetch API integration`
+- [x] Buat `templates/index.html` sesuai [design.md](file:///c:/Users/LENOVO/TugasKu/design.md) dan batasan `AGENTS.md` §9 (Header `TugasKu`, 4 kartu ringkasan, form tambah/edit, daftar tugas, empty state, pesan error, modal konfirmasi hapus)
+- [x] Buat `static/style.css` dengan keyframes (`float-slow`, `float-medium`, `float-fast`, `animate-blob`, `animate-fade-in-up`) dan class transisi modal (`modal-closed`/`modal-open`, `modal-content-closed`/`modal-content-open`)
+- [x] Buat `static/script.js` menggunakan `fetch()` untuk memuat daftar tugas + ringkasan, tambah/edit tugas, ubah status, dan modal konfirmasi hapus dengan `setTimeout`
+- [x] Uji seluruh interaksi UI di browser
+- [x] Review & Commit 6: `feat: buat halaman dashboard satu halaman TugasKu dan integrasi API`
 
 ---
 
@@ -128,7 +128,7 @@
 | Fase 3 — OOP (`Task`, `StudentTask`, `TaskManager`) | Selesai |
 | Fase 4 — SQLite & Seeder | Selesai |
 | Fase 5 — Flask REST API | Selesai |
-| Fase 6 — Frontend Dashboard | Belum mulai |
+| Fase 6 — Frontend Dashboard | Selesai |
 | Fase 7 — Integrasi & GitHub | Belum mulai |
 | Fase 8 — Docker | Belum mulai |
 | Fase 9 — Pengujian Akhir & README | Belum mulai |
