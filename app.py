@@ -42,11 +42,13 @@ def _json_error(message, status_code, errors=None):
 def _parse_json_object():
     """Membaca body JSON request dan memastikan bentuknya berupa JSON object."""
     try:
-        # Menolak body JSON yang sintaksnya rusak (malformed) dengan HTTP 400
+        # Tangkap BadRequest kalau klien mengirim JSON yang sintaksnya rusak (malformed),
+        # supaya server tidak crash dan tetap membalas rapi dengan HTTP 400.
         payload = request.get_json(force=False, silent=False)
     except BadRequest:
         return None, _json_error("Format JSON tidak valid atau malformed", 400)
 
+    # Tolak juga kalau body-nya valid JSON tapi bukan object (misal array [] atau angka)
     if not isinstance(payload, dict):
         return None, _json_error("Body request harus berupa JSON object", 400)
 
@@ -60,6 +62,7 @@ def _validate_task_payload(payload):
     deadline = payload.get("deadline")
     description = payload.get("description", "")
 
+    # Jalankan validator terpusat dulu sebelum data dikirim ke layer OOP StudentTask
     is_valid, errors = validate_task_input(title, course, deadline)
 
     if description is None:
@@ -71,6 +74,7 @@ def _validate_task_payload(payload):
         errors["description"] = "Deskripsi tugas harus berupa teks"
         clean_description = ""
 
+    # Kalau ada satu saja field yang gagal validasi, langsung hentikan di sini (HTTP 400)
     if not is_valid:
         return None, _json_error("Validasi data gagal", 400, errors=errors)
 
@@ -120,7 +124,8 @@ def create_app(db_path=DEFAULT_DB_PATH, seed_on_start=True):
                 extra={"summary": summary},
             )
         except sqlite3.Error:
-            # Catat detail error di log server saja; kirim pesan aman tanpa traceback ke klien (500)
+            # Error database asli cukup dicatat di log server untuk debugging; ke user
+            # cukup kirim pesan aman (500) tanpa membocorkan traceback atau detail SQL.
             flask_app.logger.exception("Gagal mengambil daftar tugas dari SQLite")
             return _json_error("Terjadi kesalahan internal pada server", 500)
 
@@ -129,6 +134,7 @@ def create_app(db_path=DEFAULT_DB_PATH, seed_on_start=True):
     def get_task_detail(task_id):
         try:
             task = task_manager.get_task(task_id)
+            # Jika TaskManager mengembalikan None, berarti ID tersebut memang tidak ada (HTTP 404)
             if task is None:
                 return _json_error("Tugas tidak ditemukan", 404)
             return _json_success("Detail tugas berhasil diambil", data=task, status_code=200)
@@ -139,15 +145,19 @@ def create_app(db_path=DEFAULT_DB_PATH, seed_on_start=True):
     # 4.3 Tambah tugas baru dengan status default "Belum Dikerjakan" (POST -> 201 / 400)
     @flask_app.route("/api/tasks", methods=["POST"])
     def create_task():
+        # Tahap 1: pastikan body request benar-benar JSON object yang valid
         payload, err_response = _parse_json_object()
         if err_response:
             return err_response
 
+        # Tahap 2: validasi kelengkapan dan format input (title, course, deadline)
         cleaned, err_response = _validate_task_payload(payload)
         if err_response:
             return err_response
 
         try:
+            # Tahap 3: bungkus data bersih menjadi object StudentTask (otomatis default "Belum Dikerjakan")
+            # lalu simpan ke SQLite lewat TaskManager
             task = StudentTask(
                 title=cleaned["title"],
                 course=cleaned["course"],
@@ -157,6 +167,7 @@ def create_app(db_path=DEFAULT_DB_PATH, seed_on_start=True):
             created = task_manager.add_task(task)
             return _json_success("Tugas berhasil ditambahkan", data=created, status_code=201)
         except ValueError as exc:
+            # Error validasi bisnis dari layer OOP ditangkap dan dikembalikan sebagai HTTP 400
             return _json_error(str(exc), 400)
         except sqlite3.Error:
             flask_app.logger.exception("Gagal menyimpan tugas baru ke SQLite")
@@ -228,6 +239,8 @@ def create_app(db_path=DEFAULT_DB_PATH, seed_on_start=True):
             return _json_error("Terjadi kesalahan internal pada server", 500)
 
     # === 5. Penanganan Error Global (404, 405, 500) ===
+    # Handler global ini memastikan kalau ada URL yang salah ketik, method HTTP keliru,
+    # atau error tak terduga, Flask tetap membalas JSON yang konsisten (bukan halaman HTML error).
     @flask_app.errorhandler(404)
     def handle_not_found(_error):
         return _json_error("Endpoint tidak ditemukan", 404)

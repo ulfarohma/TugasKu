@@ -115,6 +115,8 @@ function formatApiError(payload, fallbackMessage) {
 }
 
 // === 3. Helper Komunikasi REST API (fetch + try-catch) ===
+// Semua request ke backend Flask lewat fungsi ini supaya cara parsing JSON dan penanganan
+// error-nya seragam di seluruh halaman (form, dropdown status, dan modal hapus).
 async function apiRequest(url, options = {}) {
     const response = await fetch(url, {
         headers: { "Content-Type": "application/json" },
@@ -125,9 +127,12 @@ async function apiRequest(url, options = {}) {
     try {
         payload = await response.json();
     } catch (_parseError) {
+        // Jaga-jaga kalau respons server ternyata bukan JSON yang valid
         payload = null;
     }
 
+    // Jika status HTTP bukan 2xx atau API menandai success: false, lempar Error
+    // berisi pesan spesifik dari server agar langsung ditangkap blok catch pemanggilnya.
     if (!response.ok || (payload && payload.success === false)) {
         const errMsg = formatApiError(payload, `Permintaan gagal (HTTP ${response.status})`);
         throw new Error(errMsg);
@@ -338,6 +343,8 @@ taskForm.addEventListener("submit", async (event) => {
 
     try {
         let result;
+        // Satu form dipakai bergantian untuk tambah dan edit: jika ada editingId pakai PUT,
+        // kalau kosong berarti bikin tugas baru pakai POST.
         if (editingId) {
             result = await apiRequest(`/api/tasks/${editingId}`, {
                 method: "PUT",
@@ -353,6 +360,7 @@ taskForm.addEventListener("submit", async (event) => {
         await loadTasks();
         showSuccess(result.message || "Perubahan tugas berhasil disimpan.");
     } catch (error) {
+        // Kalau validasi backend menolak (misal 400), tampilkan pesannya di form tanpa menghapus ketikan user
         showError(formError, error.message);
     }
 });
@@ -376,7 +384,8 @@ async function handleStatusChange(taskId, newStatus, selectEl, previousStatus) {
         await loadTasks();
         showSuccess(result.message || "Status tugas berhasil diperbarui.");
     } catch (error) {
-        // Kembalikan pilihan dropdown jika API gagal agar UI tetap jujur
+        // Kalau update status gagal di backend, kembalikan dropdown ke posisi semula
+        // supaya tampilan di browser tetap jujur sesuai isi database.
         selectEl.value = previousStatus;
         showError(listError, error.message);
     }

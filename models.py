@@ -16,13 +16,15 @@ class Task:
     VALID_STATUSES = list(ALLOWED_STATUSES)
 
     def __init__(self, title, description, deadline, status="Belum Dikerjakan"):
-        # Validasi semua input lebih dulu sebelum disimpan ke atribut privat
+        # Semua input dicek dulu lewat helper validasi; kalau ada yang salah,
+        # object langsung batal dibuat sehingga tidak pernah menyimpan data yang rusak.
         clean_title, clean_desc, clean_deadline = self._validate_details(
             title, description, deadline
         )
         self.validate_status(status)
 
-        # Double underscore (__) menandakan atribut privat (Encapsulation) agar tidak diubah langsung
+        # Pakai double underscore (__) untuk Encapsulation: atribut ini dibuat privat
+        # supaya nilainya tidak bisa diubah sembarangan dari luar class tanpa validasi.
         self.__title = clean_title
         self.__description = clean_desc
         self.__deadline = clean_deadline
@@ -30,6 +32,7 @@ class Task:
 
     def _validate_details(self, title, description, deadline):
         """Memvalidasi dan menormalkan detail dasar tugas."""
+        # Validasi dipusatkan di sini agar __init__ dan update_details memakai aturan yang sama.
         title_ok, title_msg = validate_title(title)
         if not title_ok:
             raise ValueError(title_msg)
@@ -55,7 +58,7 @@ class Task:
 
     def change_status(self, new_status):
         """Mengubah status tugas setelah melewati validasi."""
-        # Perubahan status hanya boleh lewat method ini agar nilainya selalu terjaga
+        # Ini satu-satunya pintu resmi untuk mengubah __status agar nilainya tetap valid.
         self.validate_status(new_status)
         self.__status = new_status
 
@@ -64,7 +67,8 @@ class Task:
         clean_title, clean_desc, clean_deadline = self._validate_details(
             title, description, deadline
         )
-        # Sesuai aturan bisnis BR-07: mengedit detail tidak boleh mengubah __status
+        # Sesuai aturan BR-07: saat edit detail tugas, __status sengaja tidak disentuh
+        # supaya progres tugas yang sedang berjalan tidak ikut kereset.
         self.__title = clean_title
         self.__description = clean_desc
         self.__deadline = clean_deadline
@@ -84,8 +88,10 @@ class StudentTask(Task):
     """Child class dari Task yang menambahkan atribut mata kuliah (__course)."""
 
     def __init__(self, title, course, description, deadline, status="Belum Dikerjakan"):
+        # Cek mata kuliah dulu sebelum menyerahkan atribut dasar ke parent class Task
         clean_course = self._validate_course(course)
-        # super().__init__() memanggil konstruktor parent class Task agar atribut dasar ikut terbentuk
+        # Panggil super().__init__() supaya validasi judul, deskripsi, deadline, dan status
+        # ditangani oleh Task tanpa perlu menulis ulang kode yang sama (Inheritance).
         super().__init__(title, description, deadline, status)
         self.__course = clean_course
 
@@ -98,14 +104,15 @@ class StudentTask(Task):
 
     def update_details(self, title, course, description, deadline):
         """Memperbarui detail tugas mahasiswa termasuk mata kuliah tanpa mengubah status."""
-        # Validasi course dulu sebelum memanggil parent agar tidak ada perubahan setengah jadi jika gagal
+        # Validasi course lebih dulu; jadi kalau course tidak valid, atribut di parent
+        # tidak ikut terlanjur berubah setengah jalan.
         clean_course = self._validate_course(course)
         super().update_details(title, description, deadline)
         self.__course = clean_course
 
     def get_details(self):
         """Meng-override get_details() untuk menyertakan informasi mata kuliah."""
-        # Ambil dictionary dasar dari parent class, lalu tambahkan atribut khusus StudentTask
+        # Ambil dictionary dasar milik parent lewat super(), lalu sisipkan field course
         data = super().get_details()
         data["course"] = self.__course
         return data

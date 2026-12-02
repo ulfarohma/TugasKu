@@ -62,12 +62,13 @@ SEED_TASKS = [
 # === 3. Koneksi, Inisialisasi Tabel, dan Seeder Idempoten ===
 def get_connection(db_path=DEFAULT_DB_PATH):
     """Membuka koneksi SQLite dengan row_factory berbasis nama kolom."""
+    # Pastikan folder penyimpan database (misal data/) otomatis dibuat jika belum ada
     parent_dir = os.path.dirname(db_path)
     if parent_dir:
         os.makedirs(parent_dir, exist_ok=True)
 
     conn = sqlite3.connect(db_path)
-    # row_factory = sqlite3.Row memudahkan akses kolom pakai nama (mis. row["title"]), bukan angka indeks
+    # sqlite3.Row membuat hasil query bisa dipanggil pakai nama kolom (row["title"]), bukan nomor urut
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -79,10 +80,11 @@ def init_db(db_path=DEFAULT_DB_PATH):
         conn.execute(CREATE_TASKS_TABLE_SQL)
         conn.commit()
     except sqlite3.Error:
+        # Batalkan perubahan jika query gagal agar database tidak berada dalam kondisi setengah jadi
         conn.rollback()
         raise
     finally:
-        # Pastikan koneksi selalu ditutup agar tidak ada resource SQLite yang tertinggal
+        # Blok finally memastikan koneksi SQLite selalu ditutup walau terjadi error
         conn.close()
 
 
@@ -91,7 +93,8 @@ def seed_tasks(db_path=DEFAULT_DB_PATH):
     init_db(db_path)
     conn = get_connection(db_path)
     try:
-        # Cek jumlah baris lebih dulu agar seed tidak menggandakan data saat server restart (idempoten)
+        # Cek dulu apakah tabel sudah punya isi; kalau sudah ada data, langsung berhenti
+        # supaya data contoh fiktif tidak ikut terduplikasi tiap kali server restart (idempoten).
         row = conn.execute("SELECT COUNT(*) AS total FROM tasks").fetchone()
         if row["total"] > 0:
             return 0

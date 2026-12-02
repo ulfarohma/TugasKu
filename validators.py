@@ -13,10 +13,11 @@ ALLOWED_STATUSES = (
 # === 2. Validasi Teks Wajib (Judul & Mata Kuliah) ===
 def validate_required_text(value, field_label):
     """Memastikan input bertipe string dan tidak kosong setelah di-trim."""
+    # Pastikan dulu tipenya string agar tidak error saat memanggil method .strip()
     if not isinstance(value, str):
         return False, f"{field_label} harus berupa teks"
 
-    # strip() memastikan input berisi spasi saja tetap dianggap kosong
+    # strip() membuang spasi di awal dan akhir, jadi input yang cuma berisi spasi tetap ditolak
     if value.strip() == "":
         return False, f"{field_label} wajib diisi"
 
@@ -39,17 +40,17 @@ def validate_deadline(deadline):
     if not isinstance(deadline, str):
         return False, "Deadline harus berupa teks dengan format YYYY-MM-DD"
 
-    # Panjang harus tepat 10 karakter (YYYY-MM-DD) agar format ringkas seperti 2026-1-5 ditolak
+    # Lapis 1: panjang harus pas 10 karakter (YYYY-MM-DD) supaya format pendek seperti 2026-1-5 tertolak
     if len(deadline) != 10:
         return False, "Deadline harus menggunakan format YYYY-MM-DD"
 
     try:
-        # strptime otomatis menolak tanggal kalender yang mustahil seperti 2026-02-30
+        # Lapis 2: strptime menangkap tanggal kalender yang mustahil (misal 2026-02-30) lewat ValueError
         parsed_date = datetime.strptime(deadline, "%Y-%m-%d")
     except ValueError:
         return False, "Deadline tidak valid atau bukan tanggal kalender yang benar"
 
-    # Pastikan komponen tahun, bulan, hari tepat 4-2-2 digit (menolak misal 2026-1-05)
+    # Lapis 3: format ulang ke YYYY-MM-DD agar pola tahun-bulan-hari benar-benar 4-2-2 digit
     if parsed_date.strftime("%Y-%m-%d") != deadline:
         return False, "Deadline harus menggunakan format YYYY-MM-DD"
 
@@ -71,7 +72,8 @@ def validate_status(status):
 
 def validate_task_input(title, course, deadline, status="Belum Dikerjakan"):
     """Memvalidasi seluruh field wajib tugas dan mengembalikan (is_valid, errors)."""
-    # Kumpulkan error per field agar API bisa memberi pesan spesifik sekaligus
+    # Semua field dicek satu per satu dan kesalahannya ditampung di dictionary errors,
+    # jadi API bisa memberi tahu user field mana saja yang masih bermasalah sekaligus.
     errors = {}
 
     title_valid, title_msg = validate_title(title)
