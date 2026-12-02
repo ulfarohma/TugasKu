@@ -111,10 +111,10 @@
 
 ## Fase 10 — Video Demonstrasi & Penyerahan (Commit 10)
 
-- [ ] Rekam video demonstrasi 10–15 menit (menunjukkan arsitektur, OOP, REST API, UI, GitHub, dan Docker persistence)
-- [ ] Upload video dan pastikan akses tautan terbuka bagi penilai
-- [ ] Tambahkan tautan video ke `README.md`
-- [ ] Review & Commit 10: `docs: add demonstration video link to README`
+- [x] Rekam video demonstrasi 10–15 menit (menunjukkan arsitektur, OOP, REST API, UI, GitHub, dan Docker persistence)
+- [x] Upload video dan pastikan akses tautan terbuka bagi penilai
+- [x] Tambahkan tautan video ke `README.md`
+- [x] Review & Commit 10: `docs: tambahkan tautan video demonstrasi ke README`
 
 ---
 
@@ -132,4 +132,4 @@
 | Fase 7 — Integrasi & GitHub | Selesai |
 | Fase 8 — Docker | Selesai |
 | Fase 9 — Pengujian Akhir & README | Selesai |
-| Fase 10 — Video & Penyerahan | Belum mulai |
+| Fase 10 — Video & Penyerahan | Selesai |

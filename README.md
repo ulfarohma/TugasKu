@@ -78,7 +78,7 @@ Setelah server jalan, buka `http://127.0.0.1:5000`.
 ## Tautan
 
 - Repo GitHub: https://github.com/ulfarohma/TugasKu
-- Video demo: [Tautan akan ditambahkan setelah video diunggah pada Fase 10]
+- Video demo: https://drive.google.com/file/d/1hEZT9CzJSNAhnsMhZbmdDEoxsiVghXvn/view?usp=sharing
 
 ## Di luar cakupan saat ini
 
