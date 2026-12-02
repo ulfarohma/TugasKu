@@ -2,7 +2,8 @@
 
 from validators import ALLOWED_STATUSES, validate_status
 
-
+# === 1. Contoh Penyimpanan Sementara Menggunakan List dan Dictionary ===
+# List menampung banyak tugas, sedangkan tiap tugas direpresentasikan sebagai dictionary
 tasks = [
     {
         "title": "Membuat diagram ERD",
@@ -21,8 +22,10 @@ tasks = [
 ]
 
 
+# === 2. Fungsi Perulangan & Ringkasan Jumlah Tugas per Status ===
 def count_tasks_by_status(task_list):
     """Menghitung tugas untuk setiap status yang diizinkan."""
+    # Inisialisasi semua status dengan nilai 0 agar status yang kosong tetap tampil
     summary = {status: 0 for status in ALLOWED_STATUSES}
 
     for task in task_list:

@@ -5,6 +5,7 @@ import sqlite3
 
 from models import StudentTask
 
+# === 1. Konfigurasi Path Database & Skema Tabel SQLite ===
 DEFAULT_DB_PATH = os.path.join("data", "tasks.db")
 
 CREATE_TASKS_TABLE_SQL = """
@@ -18,6 +19,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 )
 """
 
+# === 2. Data Seed Fiktif Awal (Sesuai PRD Bagian 18) ===
 SEED_TASKS = [
     {
         "title": "Membuat API Flask",
@@ -57,6 +59,7 @@ SEED_TASKS = [
 ]
 
 
+# === 3. Koneksi, Inisialisasi Tabel, dan Seeder Idempoten ===
 def get_connection(db_path=DEFAULT_DB_PATH):
     """Membuka koneksi SQLite dengan row_factory berbasis nama kolom."""
     parent_dir = os.path.dirname(db_path)
@@ -64,6 +67,7 @@ def get_connection(db_path=DEFAULT_DB_PATH):
         os.makedirs(parent_dir, exist_ok=True)
 
     conn = sqlite3.connect(db_path)
+    # row_factory = sqlite3.Row memudahkan akses kolom pakai nama (mis. row["title"]), bukan angka indeks
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -78,6 +82,7 @@ def init_db(db_path=DEFAULT_DB_PATH):
         conn.rollback()
         raise
     finally:
+        # Pastikan koneksi selalu ditutup agar tidak ada resource SQLite yang tertinggal
         conn.close()
 
 
@@ -86,6 +91,7 @@ def seed_tasks(db_path=DEFAULT_DB_PATH):
     init_db(db_path)
     conn = get_connection(db_path)
     try:
+        # Cek jumlah baris lebih dulu agar seed tidak menggandakan data saat server restart (idempoten)
         row = conn.execute("SELECT COUNT(*) AS total FROM tasks").fetchone()
         if row["total"] > 0:
             return 0

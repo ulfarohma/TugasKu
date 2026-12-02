@@ -9,17 +9,20 @@ from validators import (
 )
 
 
+# === 1. Parent Class: Task (Penerapan Encapsulation & Aturan Dasar) ===
 class Task:
     """Parent class untuk merepresentasikan tugas umum dengan encapsulation."""
 
     VALID_STATUSES = list(ALLOWED_STATUSES)
 
     def __init__(self, title, description, deadline, status="Belum Dikerjakan"):
+        # Validasi semua input lebih dulu sebelum disimpan ke atribut privat
         clean_title, clean_desc, clean_deadline = self._validate_details(
             title, description, deadline
         )
         self.validate_status(status)
 
+        # Double underscore (__) menandakan atribut privat (Encapsulation) agar tidak diubah langsung
         self.__title = clean_title
         self.__description = clean_desc
         self.__deadline = clean_deadline
@@ -52,6 +55,7 @@ class Task:
 
     def change_status(self, new_status):
         """Mengubah status tugas setelah melewati validasi."""
+        # Perubahan status hanya boleh lewat method ini agar nilainya selalu terjaga
         self.validate_status(new_status)
         self.__status = new_status
 
@@ -60,6 +64,7 @@ class Task:
         clean_title, clean_desc, clean_deadline = self._validate_details(
             title, description, deadline
         )
+        # Sesuai aturan bisnis BR-07: mengedit detail tidak boleh mengubah __status
         self.__title = clean_title
         self.__description = clean_desc
         self.__deadline = clean_deadline
@@ -74,11 +79,13 @@ class Task:
         }
 
 
+# === 2. Child Class: StudentTask (Penerapan Inheritance dari Task) ===
 class StudentTask(Task):
     """Child class dari Task yang menambahkan atribut mata kuliah (__course)."""
 
     def __init__(self, title, course, description, deadline, status="Belum Dikerjakan"):
         clean_course = self._validate_course(course)
+        # super().__init__() memanggil konstruktor parent class Task agar atribut dasar ikut terbentuk
         super().__init__(title, description, deadline, status)
         self.__course = clean_course
 
@@ -91,12 +98,14 @@ class StudentTask(Task):
 
     def update_details(self, title, course, description, deadline):
         """Memperbarui detail tugas mahasiswa termasuk mata kuliah tanpa mengubah status."""
+        # Validasi course dulu sebelum memanggil parent agar tidak ada perubahan setengah jadi jika gagal
         clean_course = self._validate_course(course)
         super().update_details(title, description, deadline)
         self.__course = clean_course
 
     def get_details(self):
         """Meng-override get_details() untuk menyertakan informasi mata kuliah."""
+        # Ambil dictionary dasar dari parent class, lalu tambahkan atribut khusus StudentTask
         data = super().get_details()
         data["course"] = self.__course
         return data

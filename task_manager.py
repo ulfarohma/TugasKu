@@ -7,6 +7,7 @@ from models import StudentTask, Task
 from validators import ALLOWED_STATUSES
 
 
+# === 1. Pengelola Tugas (TaskManager): Penghubung OOP dan SQLite ===
 class TaskManager:
     """Mengoordinasikan object tugas (Task/StudentTask) dengan penyimpanan SQLite."""
 
@@ -14,6 +15,7 @@ class TaskManager:
         self.__db_path = db_path
         init_db(self.__db_path)
 
+    # === 2. Helper Konversi Baris Database ke Object StudentTask ===
     def _row_to_task(self, row):
         """Membentuk object StudentTask dari satu baris hasil query SQLite."""
         return StudentTask(
@@ -39,6 +41,7 @@ class TaskManager:
             (task_id,),
         ).fetchone()
 
+    # === 3. Operasi CRUD Tugas (Create, Read, Update, Delete) ===
     def add_task(self, task):
         """Menyimpan object Task/StudentTask ke SQLite dan mengembalikan data ber-ID."""
         if not isinstance(task, Task):
@@ -49,6 +52,7 @@ class TaskManager:
 
         conn = get_connection(self.__db_path)
         try:
+            # Query berparameter (?) dipakai untuk mencegah SQL injection
             cursor = conn.execute(
                 """
                 INSERT INTO tasks (title, course, description, deadline, status)
@@ -63,6 +67,7 @@ class TaskManager:
                 ),
             )
             conn.commit()
+            # cursor.lastrowid mengambil ID unik autoincrement yang baru dibuat oleh SQLite
             return {"id": cursor.lastrowid, **details}
         except sqlite3.Error:
             conn.rollback()
@@ -110,6 +115,7 @@ class TaskManager:
             if not isinstance(data, dict):
                 raise ValueError("Data pembaruan tugas harus berupa dictionary")
 
+            # Bangun kembali object StudentTask agar validasi OOP tetap berjalan saat edit
             task = self._row_to_task(row)
             task.update_details(
                 data.get("title"),
@@ -149,6 +155,7 @@ class TaskManager:
             if row is None:
                 return None
 
+            # Perubahan status wajib melalui method change_status() milik object (Encapsulation)
             task = self._row_to_task(row)
             task.change_status(status)
             details = task.get_details()
@@ -178,8 +185,10 @@ class TaskManager:
         finally:
             conn.close()
 
+    # === 4. Ringkasan Jumlah Tugas Aktual dari Database ===
     def get_summary(self):
         """Menghitung total tugas dan jumlah tugas per status langsung dari SQLite."""
+        # Pastikan seluruh status awal bernilai 0 walaupun belum ada datanya di database
         summary = {"total": 0}
         for status in ALLOWED_STATUSES:
             summary[status] = 0
