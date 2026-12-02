@@ -93,11 +93,11 @@
 
 ## Fase 8 — Docker (Tanpa Docker Compose) (Commit 8)
 
-- [ ] Buat `Dockerfile` menggunakan `python:3.12-slim` (tanpa Docker Compose)
-- [ ] Uji `docker build` image TugasKu tanpa error
-- [ ] Uji `docker run` dengan bind mount untuk `data/tasks.db` dan verifikasi data tetap tersimpan setelah container dihentikan/dijalankan ulang
-- [ ] Hentikan container setelah pengujian selesai
-- [ ] Review & Commit 8: `build: add Dockerfile with SQLite bind-mount persistence`
+- [x] Buat `Dockerfile` menggunakan `python:3.12-slim` (tanpa Docker Compose)
+- [x] Uji `docker build` image TugasKu tanpa error
+- [x] Uji `docker run` dengan bind mount untuk `data/tasks.db` dan verifikasi data tetap tersimpan setelah container dihentikan/dijalankan ulang
+- [x] Hentikan container setelah pengujian selesai
+- [x] Review & Commit 8: `build: tambah Dockerfile TugasKu dengan persistensi bind mount SQLite`
 
 ---
 
@@ -130,6 +130,6 @@
 | Fase 5 — Flask REST API | Selesai |
 | Fase 6 — Frontend Dashboard | Selesai |
 | Fase 7 — Integrasi & GitHub | Selesai |
-| Fase 8 — Docker | Belum mulai |
+| Fase 8 — Docker | Selesai |
 | Fase 9 — Pengujian Akhir & README | Belum mulai |
 | Fase 10 — Video & Penyerahan | Belum mulai |
