@@ -50,11 +50,11 @@
 
 ## Fase 4 — Database SQLite & Seeder (Commit 4)
 
-- [ ] Buat inisialisasi database SQLite di `data/tasks.db` dengan tabel `tasks` (`id`, `title`, `course`, `description`, `deadline`, `status`)
-- [ ] Implementasikan seeder data tugas fiktif yang idempoten (tidak berulang saat aplikasi restart)
-- [ ] Hubungkan `TaskManager` dengan SQLite untuk operasi CRUD nyata dan perhitungan ringkasan dari database
-- [ ] Uji persistensi CRUD dan seeder di Python / SQLite
-- [ ] Review & Commit 4: `feat: integrate SQLite storage and idempotent seed data`
+- [x] Buat inisialisasi database SQLite di `data/tasks.db` dengan tabel `tasks` (`id`, `title`, `course`, `description`, `deadline`, `status`)
+- [x] Implementasikan seeder data tugas fiktif yang idempoten (tidak berulang saat aplikasi restart)
+- [x] Hubungkan `TaskManager` dengan SQLite untuk operasi CRUD nyata dan perhitungan ringkasan dari database
+- [x] Uji persistensi CRUD dan seeder di Python / SQLite
+- [x] Review & Commit 4: `feat: integrasi database SQLite dan seeder data fiktif`
 
 ---
 
@@ -126,7 +126,7 @@
 | Fase 1 — Init & Python Fundamentals | Selesai |
 | Fase 2 — Function, List, Dictionary | Selesai |
 | Fase 3 — OOP (`Task`, `StudentTask`, `TaskManager`) | Selesai |
-| Fase 4 — SQLite & Seeder | Belum mulai |
+| Fase 4 — SQLite & Seeder | Selesai |
 | Fase 5 — Flask REST API | Belum mulai |
 | Fase 6 — Frontend Dashboard | Belum mulai |
 | Fase 7 — Integrasi & GitHub | Belum mulai |

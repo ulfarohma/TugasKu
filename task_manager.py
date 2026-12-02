@@ -1,92 +1,200 @@
-"""Pengelola operasi CRUD dan ringkasan tugas berbasis OOP untuk TugasKu."""
+"""Pengelola operasi CRUD dan ringkasan tugas berbasis OOP dan SQLite."""
 
+import sqlite3
+
+from database import DEFAULT_DB_PATH, get_connection, init_db
 from models import StudentTask, Task
 from validators import ALLOWED_STATUSES
 
 
 class TaskManager:
-    """Mengoordinasikan pengelolaan object tugas dan perhitungan ringkasan."""
+    """Mengoordinasikan object tugas (Task/StudentTask) dengan penyimpanan SQLite."""
 
-    def __init__(self):
-        self.__tasks = {}
-        self.__next_id = 1
+    def __init__(self, db_path=DEFAULT_DB_PATH):
+        self.__db_path = db_path
+        init_db(self.__db_path)
+
+    def _row_to_task(self, row):
+        """Membentuk object StudentTask dari satu baris hasil query SQLite."""
+        return StudentTask(
+            title=row["title"],
+            course=row["course"],
+            description=row["description"],
+            deadline=row["deadline"],
+            status=row["status"],
+        )
 
     def _serialize(self, task_id, task):
-        """Menggabungkan ID tugas dengan dictionary detail milik object."""
-        data = task.get_details()
-        return {"id": task_id, **data}
+        """Menggabungkan ID database dengan dictionary detail milik object."""
+        return {"id": task_id, **task.get_details()}
+
+    def _fetch_row_by_id(self, conn, task_id):
+        """Mengambil satu baris tugas berdasarkan ID atau None jika tidak ditemukan."""
+        return conn.execute(
+            """
+            SELECT id, title, course, description, deadline, status
+            FROM tasks
+            WHERE id = ?
+            """,
+            (task_id,),
+        ).fetchone()
 
     def add_task(self, task):
-        """Menambahkan object Task/StudentTask dan menghasilkan ID unik."""
+        """Menyimpan object Task/StudentTask ke SQLite dan mengembalikan data ber-ID."""
         if not isinstance(task, Task):
             raise TypeError("Objek harus merupakan instance dari Task atau StudentTask")
 
-        task_id = self.__next_id
-        self.__next_id += 1
-        self.__tasks[task_id] = task
-        return self._serialize(task_id, task)
+        details = task.get_details()
+        course = details.get("course", "")
+
+        conn = get_connection(self.__db_path)
+        try:
+            cursor = conn.execute(
+                """
+                INSERT INTO tasks (title, course, description, deadline, status)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    details["title"],
+                    course,
+                    details["description"],
+                    details["deadline"],
+                    details["status"],
+                ),
+            )
+            conn.commit()
+            return {"id": cursor.lastrowid, **details}
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def get_all_tasks(self):
-        """Mengembalikan seluruh daftar tugas dalam bentuk list of dictionary."""
-        return [
-            self._serialize(task_id, task)
-            for task_id, task in self.__tasks.items()
-        ]
+        """Mengembalikan seluruh daftar tugas dari SQLite dalam bentuk list of dict."""
+        conn = get_connection(self.__db_path)
+        try:
+            rows = conn.execute(
+                """
+                SELECT id, title, course, description, deadline, status
+                FROM tasks
+                ORDER BY id ASC
+                """
+            ).fetchall()
+            return [
+                self._serialize(row["id"], self._row_to_task(row))
+                for row in rows
+            ]
+        finally:
+            conn.close()
 
     def get_task(self, task_id):
         """Mengembalikan detail satu tugas berdasarkan ID, atau None jika tidak ada."""
-        task = self.__tasks.get(task_id)
-        if task is None:
-            return None
-        return self._serialize(task_id, task)
+        conn = get_connection(self.__db_path)
+        try:
+            row = self._fetch_row_by_id(conn, task_id)
+            if row is None:
+                return None
+            return self._serialize(row["id"], self._row_to_task(row))
+        finally:
+            conn.close()
 
     def update_task(self, task_id, data):
-        """Memperbarui detail tugas tanpa mengubah status saat ini."""
-        task = self.__tasks.get(task_id)
-        if task is None:
-            return None
+        """Memperbarui detail tugas di SQLite tanpa mengubah status saat ini."""
+        conn = get_connection(self.__db_path)
+        try:
+            row = self._fetch_row_by_id(conn, task_id)
+            if row is None:
+                return None
 
-        if not isinstance(data, dict):
-            raise ValueError("Data pembaruan tugas harus berupa dictionary")
+            if not isinstance(data, dict):
+                raise ValueError("Data pembaruan tugas harus berupa dictionary")
 
-        if isinstance(task, StudentTask):
+            task = self._row_to_task(row)
             task.update_details(
                 data.get("title"),
                 data.get("course"),
                 data.get("description", ""),
                 data.get("deadline"),
             )
-        else:
-            task.update_details(
-                data.get("title"),
-                data.get("description", ""),
-                data.get("deadline"),
-            )
+            details = task.get_details()
 
-        return self._serialize(task_id, task)
+            conn.execute(
+                """
+                UPDATE tasks
+                SET title = ?, course = ?, description = ?, deadline = ?
+                WHERE id = ?
+                """,
+                (
+                    details["title"],
+                    details["course"],
+                    details["description"],
+                    details["deadline"],
+                    task_id,
+                ),
+            )
+            conn.commit()
+            return {"id": task_id, **details}
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def change_task_status(self, task_id, status):
-        """Mengubah status tugas melalui method tervalidasi pada object tugas."""
-        task = self.__tasks.get(task_id)
-        if task is None:
-            return None
+        """Mengubah status tugas melalui method tervalidasi pada object lalu ke SQLite."""
+        conn = get_connection(self.__db_path)
+        try:
+            row = self._fetch_row_by_id(conn, task_id)
+            if row is None:
+                return None
 
-        task.change_status(status)
-        return self._serialize(task_id, task)
+            task = self._row_to_task(row)
+            task.change_status(status)
+            details = task.get_details()
+
+            conn.execute(
+                "UPDATE tasks SET status = ? WHERE id = ?",
+                (details["status"], task_id),
+            )
+            conn.commit()
+            return {"id": task_id, **details}
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def delete_task(self, task_id):
-        """Menghapus tugas berdasarkan ID; mengembalikan True jika ditemukan."""
-        return self.__tasks.pop(task_id, None) is not None
+        """Menghapus tugas dari SQLite berdasarkan ID; True jika terhapus."""
+        conn = get_connection(self.__db_path)
+        try:
+            cursor = conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+            conn.commit()
+            return cursor.rowcount > 0
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def get_summary(self):
-        """Menghitung total tugas dan jumlah tugas per status secara aktual."""
+        """Menghitung total tugas dan jumlah tugas per status langsung dari SQLite."""
         summary = {"total": 0}
         for status in ALLOWED_STATUSES:
             summary[status] = 0
 
-        for task in self.__tasks.values():
-            status = task.get_details()["status"]
-            summary["total"] += 1
-            summary[status] += 1
-
-        return summary
+        conn = get_connection(self.__db_path)
+        try:
+            rows = conn.execute(
+                "SELECT status, COUNT(*) AS count FROM tasks GROUP BY status"
+            ).fetchall()
+            for row in rows:
+                status = row["status"]
+                count = row["count"]
+                if status in summary:
+                    summary[status] = count
+                summary["total"] += count
+            return summary
+        finally:
+            conn.close()
