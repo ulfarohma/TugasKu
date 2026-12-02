@@ -40,11 +40,11 @@
 
 ## Fase 3 — OOP: `Task`, `StudentTask`, dan `TaskManager` (Commit 3)
 
-- [ ] Buat class parent `Task` dengan encapsulation (`__title`, `__description`, `__deadline`, `__status`), validasi status, `change_status()`, `update_details()`, dan `get_details()`
-- [ ] Buat class child `StudentTask(Task)` dengan `super().__init__()`, atribut privat `__course`, dan override `get_details()`
-- [ ] Buat class `TaskManager` untuk mengoordinasikan operasi CRUD dan perhitungan ringkasan
-- [ ] Uji manual OOP di Python (verifikasi encapsulation, inheritance, penolakan status tidak valid, dan `update_details()` tidak mengubah status)
-- [ ] Review & Commit 3: `feat: implement Task, StudentTask, and TaskManager OOP classes`
+- [x] Buat class parent `Task` dengan encapsulation (`__title`, `__description`, `__deadline`, `__status`), validasi status, `change_status()`, `update_details()`, dan `get_details()`
+- [x] Buat class child `StudentTask(Task)` dengan `super().__init__()`, atribut privat `__course`, dan override `get_details()`
+- [x] Buat class `TaskManager` untuk mengoordinasikan operasi CRUD dan perhitungan ringkasan
+- [x] Uji manual OOP di Python (verifikasi encapsulation, inheritance, penolakan status tidak valid, dan `update_details()` tidak mengubah status)
+- [x] Review & Commit 3: `feat: implementasi class OOP Task, StudentTask, dan TaskManager`
 
 ---
 
@@ -123,9 +123,9 @@
 | Fase | Status |
 |---|---|
 | Fase 0 — Persiapan | Selesai |
-| Fase 1 — Init & Python Fundamentals | Sedang berjalan |
-| Fase 2 — Function, List, Dictionary | Belum mulai |
-| Fase 3 — OOP (`Task`, `StudentTask`, `TaskManager`) | Belum mulai |
+| Fase 1 — Init & Python Fundamentals | Selesai |
+| Fase 2 — Function, List, Dictionary | Selesai |
+| Fase 3 — OOP (`Task`, `StudentTask`, `TaskManager`) | Selesai |
 | Fase 4 — SQLite & Seeder | Belum mulai |
 | Fase 5 — Flask REST API | Belum mulai |
 | Fase 6 — Frontend Dashboard | Belum mulai |
