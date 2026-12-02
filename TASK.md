@@ -60,16 +60,16 @@
 
 ## Fase 5 — Flask REST API & Error Handling (Commit 5)
 
-- [ ] Buat `app.py` dengan route halaman utama `/` dan 6 endpoint REST API JSON:
+- [x] Buat `app.py` dengan route halaman utama `/` dan 6 endpoint REST API JSON:
   - `GET /api/tasks`
   - `GET /api/tasks/<id>`
   - `POST /api/tasks`
   - `PUT /api/tasks/<id>`
   - `PATCH /api/tasks/<id>/status`
   - `DELETE /api/tasks/<id>`
-- [ ] Terapkan validasi backend, penolakan malformed JSON (`400`), missing task/route (`404`), penanganan error internal (`500`), dan status code konsisten (`200`, `201`, `400`, `404`, `500`)
-- [ ] Uji seluruh endpoint dengan `curl` / browser / Thunder Client (sukses, input invalid, ID tidak ada, JSON rusak)
-- [ ] Review & Commit 5: `feat: implement Flask REST API endpoints and JSON validation`
+- [x] Terapkan validasi backend, penolakan malformed JSON (`400`), missing task/route (`404`), penanganan error internal (`500`), dan status code konsisten (`200`, `201`, `400`, `404`, `500`)
+- [x] Uji seluruh endpoint dengan `curl` / browser / Thunder Client (sukses, input invalid, ID tidak ada, JSON rusak)
+- [x] Review & Commit 5: `feat: implementasi REST API Flask dan penanganan error JSON`
 
 ---
 
@@ -127,7 +127,7 @@
 | Fase 2 — Function, List, Dictionary | Selesai |
 | Fase 3 — OOP (`Task`, `StudentTask`, `TaskManager`) | Selesai |
 | Fase 4 — SQLite & Seeder | Selesai |
-| Fase 5 — Flask REST API | Belum mulai |
+| Fase 5 — Flask REST API | Selesai |
 | Fase 6 — Frontend Dashboard | Belum mulai |
 | Fase 7 — Integrasi & GitHub | Belum mulai |
 | Fase 8 — Docker | Belum mulai |
