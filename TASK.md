@@ -103,9 +103,9 @@
 
 ## Fase 9 — Pengujian Akhir & README Final (Commit 9)
 
-- [ ] Jalankan seluruh skenario uji akhir (validasi input, missing ID, status validation, CRUD, UI states, Docker persistence) dan catat hasilnya
-- [ ] Update `README.md` final (ringkasan fitur, struktur proyek, cara jalan lokal, cara jalan Docker dengan bind mount, hasil uji, dan tempat tautan video)
-- [ ] Review & Commit 9: `docs: finalize README with Docker instructions and test evidence`
+- [x] Jalankan seluruh skenario uji akhir (validasi input, missing ID, status validation, CRUD, UI states, Docker persistence) dan catat hasilnya
+- [x] Update `README.md` final (ringkasan fitur, struktur proyek, cara jalan lokal, cara jalan Docker dengan bind mount, hasil uji, dan tempat tautan video)
+- [x] Review & Commit 9: `docs: finalisasi README dan catatan hasil pengujian akhir`
 
 ---
 
@@ -131,5 +131,5 @@
 | Fase 6 — Frontend Dashboard | Selesai |
 | Fase 7 — Integrasi & GitHub | Selesai |
 | Fase 8 — Docker | Selesai |
-| Fase 9 — Pengujian Akhir & README | Belum mulai |
+| Fase 9 — Pengujian Akhir & README | Selesai |
 | Fase 10 — Video & Penyerahan | Belum mulai |
