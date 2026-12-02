@@ -25,16 +25,16 @@
 - [x] Buat struktur folder proyek (`data/`, `templates/`, `static/`) dan `requirements.txt` (`Flask`)
 - [x] Buat `README.md` awal (nama proyek, deskripsi singkat, stack, dan cara menjalankan di lokal)
 - [x] Latihan & verifikasi Python fundamentals (variabel, tipe data, format tanggal `YYYY-MM-DD`, daftar status tugas yang diizinkan)
-- [ ] Review `git status` & `git diff`, lalu Commit 1: `build: initial project structure, requirements, and README`
+- [x] Review `git status` & `git diff`, lalu Commit 1: `build: initial project structure, requirements, and README`
 
 ---
 
 ## Fase 2 — Function, List, dan Dictionary (Commit 2)
 
-- [ ] Buat fungsi validasi input tugas (`title`, `course`, `deadline` format `YYYY-MM-DD`, `status` valid)
-- [ ] Implementasikan struktur list dan dictionary sementara untuk simulasi penyimpanan & ringkasan jumlah tugas per status
-- [ ] Uji fungsi validasi dan manipulasi list/dictionary lewat skrip Python di terminal
-- [ ] Review & Commit 2: `feat: add task validation functions and dict helpers`
+- [x] Buat fungsi validasi input tugas (`title`, `course`, `deadline` format `YYYY-MM-DD`, `status` valid)
+- [x] Implementasikan struktur list dan dictionary sementara untuk simulasi penyimpanan & ringkasan jumlah tugas per status
+- [x] Uji fungsi validasi dan manipulasi list/dictionary lewat skrip Python di terminal
+- [x] Review & Commit 2: `feat: add task validation functions and dict helpers`
 
 ---
 
