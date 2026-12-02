@@ -85,9 +85,9 @@
 
 ## Fase 7 — Integrasi End-to-End & GitHub Sync (Commit 7)
 
-- [ ] Jalankan verifikasi end-to-end UI ↔ Flask ↔ SQLite (CRUD lengkap, reload browser, empty state, validasi error, update detail menjaga status tetap)
-- [ ] Pastikan repository `https://github.com/ulfarohma/TugasKu.git` sinkron dan riwayat commit bersih tanpa file sensitif/sampah
-- [ ] Review & Commit 7 (jika ada perbaikan integrasi): `fix: polish frontend-backend integration and edge cases`
+- [x] Jalankan verifikasi end-to-end UI ↔ Flask ↔ SQLite (CRUD lengkap, reload browser, empty state, validasi error, update detail menjaga status tetap)
+- [x] Pastikan repository `https://github.com/ulfarohma/TugasKu.git` sinkron dan riwayat commit bersih tanpa file sensitif/sampah
+- [x] Review & Commit 7 (jika ada perbaikan integrasi): tidak ada perbaikan kode tambahan diperlukan; progres dicatat di `TASK.md`
 
 ---
 
@@ -129,7 +129,7 @@
 | Fase 4 — SQLite & Seeder | Selesai |
 | Fase 5 — Flask REST API | Selesai |
 | Fase 6 — Frontend Dashboard | Selesai |
-| Fase 7 — Integrasi & GitHub | Belum mulai |
+| Fase 7 — Integrasi & GitHub | Selesai |
 | Fase 8 — Docker | Belum mulai |
 | Fase 9 — Pengujian Akhir & README | Belum mulai |
 | Fase 10 — Video & Penyerahan | Belum mulai |
